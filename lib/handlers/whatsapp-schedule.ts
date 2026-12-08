@@ -4,6 +4,9 @@ import { readJson, RequestBodyError } from '@/lib/request-json';
 import { parseScheduleTime, resolveTarget, sessionStatus, wahaConfig, wahaRequest } from '@/lib/whatsapp-schedule.mjs';
 import { automaticOffersEnabled } from '@/lib/automatic-offers.mjs';
 import { z } from 'zod';
+import { hasFlag } from '@/lib/flags';
+
+const noAutoWhatsapp = 'O envio automático pelo WhatsApp não está disponível na sua conta.';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: noStore });
 
@@ -15,6 +18,7 @@ async function activeGroup(owner: string, target: string) {
 }
 
 export async function handleScheduleGet(owner: string, request: Request): Promise<Response> {
+  if (!(await hasFlag(owner, 'auto_whatsapp'))) return json({ error: noAutoWhatsapp }, 403);
   const config = wahaConfig();
   if (!config) return json({ error: 'O agendamento ainda não está disponível neste endereço.' }, 503);
   try {
@@ -53,6 +57,7 @@ export async function handleScheduleGet(owner: string, request: Request): Promis
 }
 
 export async function handleSchedulePost(owner: string, request: Request): Promise<Response> {
+  if (!(await hasFlag(owner, 'auto_whatsapp'))) return json({ error: noAutoWhatsapp }, 403);
   if (!sameOrigin(request)) return json({ error: 'Origem inválida.' }, 403);
   const config = wahaConfig();
   if (!config) return json({ error: 'O agendamento ainda não está disponível neste endereço.' }, 503);

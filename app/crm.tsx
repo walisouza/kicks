@@ -42,7 +42,7 @@ function Modal({ title, description, children, onClose, pending }: { title: stri
   return <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !pending) onClose(); }}><div ref={ref} className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description"><div className="modal-header"><div><span className="eyebrow">SEU ESPAÇO DE OFERTAS</span><h2 id="modal-title">{title}</h2><p id="modal-description">{description}</p></div><button className="icon-button" aria-label="Fechar janela" onClick={onClose} disabled={pending}><X size={20} /></button></div>{children}</div></div>;
 }
 
-export default function Crm({ displayName }: { displayName: string }) {
+export default function Crm({ displayName, pulsoBridge = true }: { displayName: string; pulsoBridge?: boolean }) {
   const [view, setView] = useState<View>('overview');
   const [opened, setOpened] = useState<View[]>([]);
   const [data, setData] = useState<CrmData | null>(null);
@@ -98,7 +98,7 @@ export default function Crm({ displayName }: { displayName: string }) {
     <header className="app-header">
       <a className="brand" href="#" onClick={event=>{event.preventDefault();changeView('overview');}} aria-label="Kicks, início"><span className="brand-mark"><span aria-hidden="true">K</span></span>Kicks</a>
       <button className="icon-button mobile-toggle" aria-label={mobileMenu?'Fechar menu':'Abrir menu'} aria-expanded={mobileMenu} onClick={()=>setMobileMenu(!mobileMenu)}>{mobileMenu?<X size={21}/>:<Menu size={21}/>}</button>
-      <nav className={`primary-nav ${mobileMenu?'is-open':''}`} aria-label="Navegação principal">{navigation.map(({id,label,icon:Icon})=><button key={id} className={`nav-item ${view===id?'active':''}`} onClick={()=>changeView(id)} aria-current={view===id?'page':undefined}><Icon size={16} strokeWidth={1.6}/><span>{label}</span>{id==='offers'&&offers.length>0&&<span className="nav-count">{offers.length}</span>}</button>)}</nav>
+      <nav className={`primary-nav ${mobileMenu?'is-open':''}`} aria-label="Navegação principal">{navigation.filter(item=>pulsoBridge||item.id!=='pulso').map(({id,label,icon:Icon})=><button key={id} className={`nav-item ${view===id?'active':''}`} onClick={()=>changeView(id)} aria-current={view===id?'page':undefined}><Icon size={16} strokeWidth={1.6}/><span>{label}</span>{id==='offers'&&offers.length>0&&<span className="nav-count">{offers.length}</span>}</button>)}</nav>
       <div className="header-profile"><span className="profile-copy"><strong>{displayName||'Meu espaço'}</strong><small>Minha operação</small></span><span className="user-avatar">{initials(displayName||'Meu espaço')}</span></div>
     </header>
     <div className="main-shell">
@@ -106,7 +106,7 @@ export default function Crm({ displayName }: { displayName: string }) {
     {error && <div className="error-banner" role="alert"><p>{error}</p><button className="button" onClick={() => refresh().catch(problem => setError(problem.message))}>Tentar novamente</button></div>}
     {(view === 'overview' || view === 'links') && <div className="section-toolbar"><a className="button" href="/agendamentos"><Clock3 size={16} />Agendar no WhatsApp</a><a className="button" href="/estudio"><Palette size={16} />Estúdio de artes</a></div>}
     {!data && !error && <div className="loading-state" role="status"><LoaderCircle className="spin" size={27} /><p>Preparando seu espaço…</p></div>}
-    {opened.map(id => <iframe key={id} className="embed-frame" src={embedUrl[id]} title={id === 'pulso' ? 'Pulso' : 'Estúdio de artes'} hidden={view !== id} allow="clipboard-write" />)}
+    {opened.filter(id => pulsoBridge || id !== 'pulso').map(id => <iframe key={id} className="embed-frame" src={embedUrl[id]} title={id === 'pulso' ? 'Pulso' : 'Estúdio de artes'} hidden={view !== id} allow="clipboard-write" />)}
     {data && !embedUrl[view] && <>
       {(view === 'sales' || view === 'connections') && <Finance key={view} view={view}/>}
       {view === 'overview' && <Overview data={data} clicks={allClicks} onView={changeView} onCreate={()=>openDialog({type:'offer'})} onGroup={()=>openDialog({type:'group'})} onEdit={item=>openDialog({type:'offer',item})} onPublish={offerId=>openDialog({type:'publication',offerId})}/>}

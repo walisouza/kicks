@@ -43,6 +43,7 @@ beforeEach(async () => {
   t = await createTestDatabase();
   seeds[A] = await seed(A);
   seeds[B] = await seed(B);
+  await database.prepare("INSERT INTO account_flags (owner_id, flag, enabled) VALUES (?, 'auto_whatsapp', true)").bind(A).run();
 });
 afterEach(async () => { await t.close(); });
 

@@ -1,4 +1,5 @@
 import {sameOrigin} from '@/lib/crm-server';
+import {hasFlag} from '@/lib/flags';
 // Busca a foto do anúncio pelo próprio Kicks, para o Canvas do Estúdio poder exportar a arte
 // (foto de outro domínio "suja" o canvas e bloqueia o download).
 const allowed = /^(http2\.mlstatic\.com|down-[a-z0-9-]+\.img\.susercontent\.com|cf\.shopee\.com\.br)$/;
@@ -60,7 +61,8 @@ function friendly(message: string) {
   return 'Não foi possível enviar para o Pulso. Tente de novo.';
 }
 
-export async function handleEstudioPulso(_owner: string, request: Request): Promise<Response> {
+export async function handleEstudioPulso(owner: string, request: Request): Promise<Response> {
+  if (!(await hasFlag(owner, 'pulso_bridge'))) return json({error: 'A ponte com o Pulso não está disponível na sua conta.'}, 403);
   if (!sameOrigin(request)) return json({error: 'Origem da solicitação inválida.'}, 403);
   const cfg = config();
   if (!cfg) return json({error: 'A ponte com o Pulso ainda não foi configurada.'}, 503);

@@ -1,4 +1,6 @@
 import { neon } from '@neondatabase/serverless';
+import { fileURLToPath } from 'node:url';
+import { ownersWithFlagSql } from '../lib/account-flags.mjs';
 import { offerMessage } from '../lib/offer-message.mjs';
 import { resolveOfferImage } from '../lib/offer-image.mjs';
 import { automaticOfferIntervalMinutes, automaticOffersEnabled, automaticSlotGraceMinutes, currentSlot, isOfferWindowOpen } from '../lib/automatic-offers.mjs';
@@ -17,14 +19,8 @@ async function recordSent(sql, owner, publicationId, at) {
     WHERE owner_id=${owner} AND id IN (SELECT publication_id FROM confirmed)`;
 }
 
-async function run() {
-  const config = wahaConfig();
-  const { CRM_DATABASE_URL: databaseUrl, CRM_WORKSPACE_ID: owner, AUTH_URL: site } = process.env;
-  if (!config || !databaseUrl || !owner || !site) {
-    throw new Error('Incomplete schedule configuration');
-  }
-  const sql = neon(databaseUrl);
-  const request = wahaRequest(config);
+/** Processa a fila de uma conta (antes era a única conta de CRM_WORKSPACE_ID). */
+export async function processOwner(sql, owner, { config, request, site }) {
   await sql`
     UPDATE whatsapp_schedule
     SET status=CASE WHEN status='sending' THEN 'review' ELSE 'failed' END, updated_at=now()
@@ -151,9 +147,29 @@ async function run() {
   }
 }
 
-try {
-  await run();
-} catch {
-  console.error('Não foi possível processar a fila do WhatsApp.');
-  process.exitCode = 1;
+/** Roda a fila só das contas com o recurso auto_whatsapp ligado. Uma conta com erro não para as outras. */
+export async function processAllOwners(sql, deps) {
+  const run = deps.processOwner ?? processOwner;
+  let failed = false;
+  for (const owner of await ownersWithFlagSql(sql, 'auto_whatsapp')) {
+    try { await run(sql, owner, deps); } catch { failed = true; console.error('Não foi possível processar a fila do WhatsApp de uma conta.'); }
+  }
+  if (failed) process.exitCode = 1;
+}
+
+async function run() {
+  const config = wahaConfig();
+  const { CRM_DATABASE_URL: databaseUrl, AUTH_URL: site } = process.env;
+  if (!config || !databaseUrl || !site) {
+    throw new Error('Incomplete schedule configuration');
+  }
+  const sql = neon(databaseUrl);
+  await processAllOwners(sql, { config, request: wahaRequest(config), site });
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  run().catch(() => {
+    console.error('Não foi possível processar a fila do WhatsApp.');
+    process.exitCode = 1;
+  });
 }
