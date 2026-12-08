@@ -11,10 +11,10 @@ test('assinatura no formato da API de Afiliados', () => {
 
 test('gera link curto com a chamada certa', async () => {
   const calls: { url: string; init: RequestInit }[] = [];
-  const fetchImpl = async (url: string, init: RequestInit) => {
+  const fetchImpl = (async (url: string, init: RequestInit) => {
     calls.push({ url, init });
     return new Response(JSON.stringify({ data: { generateShortLink: { shortLink: 'https://s.shopee.com.br/abc123' } } }));
-  };
+  }) as unknown as typeof fetch;
   const link = await generateShopeeShortLink({ appId: '123', secret: 'segredo', originUrl: 'https://shopee.com.br/Frigideira-i.1.2', fetchImpl, now: () => 1700000000000 });
   assert.equal(link, 'https://s.shopee.com.br/abc123');
   assert.equal(calls[0].url, SHOPEE_AFFILIATE_URL);
@@ -26,11 +26,11 @@ test('gera link curto com a chamada certa', async () => {
 });
 
 test('credencial recusada vira mensagem clara', async () => {
-  const fetchImpl = async () => new Response(JSON.stringify({ errors: [{ message: 'Invalid Signature', extensions: { code: 10020 } }] }));
+  const fetchImpl = (async () => new Response(JSON.stringify({ errors: [{ message: 'Invalid Signature', extensions: { code: 10020 } }] }))) as unknown as typeof fetch;
   await assert.rejects(generateShopeeShortLink({ appId: '1', secret: 'x', originUrl: 'https://shopee.com.br/a-i.1.2', fetchImpl }), /A Shopee recusou o AppID ou o segredo/);
 });
 
 test('falha de rede vira mensagem clara', async () => {
-  const fetchImpl = async () => { throw new Error('ECONNRESET'); };
+  const fetchImpl = (async () => { throw new Error('ECONNRESET'); }) as unknown as typeof fetch;
   await assert.rejects(generateShopeeShortLink({ appId: '1', secret: 'x', originUrl: 'https://shopee.com.br/a-i.1.2', fetchImpl }), /Não foi possível falar com a Shopee/);
 });
