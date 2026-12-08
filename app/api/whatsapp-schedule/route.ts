@@ -33,7 +33,7 @@ export async function GET(request: Request) {
         headers: { ...noStore, 'Content-Type': 'image/png', 'X-Content-Type-Options': 'nosniff' },
       });
     }
-    const owner = user.userId;
+    const owner = user.ownerId;
     const [group, chatId, offers, jobs] = await Promise.all([
       activeGroup(owner, config.target),
       status === 'WORKING' ? resolveTarget(call, config.session, config.target).catch(() => null) : null,
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
   try {
     const body = await readJson(request, 2000);
     const call = wahaRequest(config);
-    const owner = user.userId;
+    const owner = user.ownerId;
     if (body.action === 'connect') {
       const status = await sessionStatus(call, config.session);
       if (!['MISSING', 'STOPPED', 'FAILED'].includes(status)) return json({ ok: true });
