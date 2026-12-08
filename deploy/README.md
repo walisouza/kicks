@@ -10,26 +10,34 @@
 
 Toda mudança passa pelo GitHub (`walisouza/kicks`) e chega à VPS por `git pull`. Nada de editar arquivo direto no servidor.
 
-## Build
+## Deploy em produção
 
-Pausar `clyps-app-1` e `clyps-speaches-1`, rodar o build num container com `-m 2800m` e `NODE_OPTIONS=--max-old-space-size=2048`, religar os dois e reiniciar `oferta-crm-vps-oferta-1`.
+Nunca compilar dentro de `/opt/oferta-crm-vps/app`: o `next build` apaga o `.next` antes de compilar, e essa pasta está montada no container em uso. Se o build falhar ali, o painel e os links `/r/` do grupo caem no próximo reinício. Sempre compilar numa pasta nova e trocar no fim.
 
-## Migrações
-
-Ler a URL do banco sem imprimir e sem `source` (o `&` da URL quebra o shell):
+Ler a URL do banco sem imprimir e sem `source` (o `&` da URL quebra o shell). Passar para o `docker run` pelo ambiente, não pela linha de comando (senão aparece no `ps`):
 
 ```bash
 U="$(grep '^CRM_DATABASE_URL=' /opt/oferta-crm-vps/runtime.env | cut -d= -f2- | sed "s/^[\"']//;s/[\"']$//")"
+NODE=node@sha256:2c87ef9bd3c6a3bd4b472b4bec2ce9d16354b0c574f736c476489d09f560a203
+R=/opt/oferta-crm-vps/release-$(date +%Y%m%d%H%M)
 ```
 
-Ordem na produção:
+1. **Backup:** `tar czf /opt/oferta-crm-vps/backups/app-$(date +%Y%m%d%H%M).tgz -C /opt/oferta-crm-vps app` e uma branch de backup na Neon (pelo painel).
+2. **Baixar a versão:** `git clone -b main https://github.com/walisouza/kicks.git $R/app && chown -R 1000:1000 $R/app`
+3. **Instalar e compilar fora do lugar** (com as devDependencies, `npm ci` completo). Parar `clyps-app-1` e `clyps-speaches-1` durante o build e religar depois:
+   `docker run --rm -m 2800m -e NODE_OPTIONS=--max-old-space-size=2048 -e NEXT_TELEMETRY_DISABLED=1 -e HOME=/tmp -u 1000:1000 -v $R/app:/work -w /work $NODE sh -c "npm ci --no-audit --no-fund && npx next build --webpack"`
+   Conferir que existe `$R/app/.next/BUILD_ID`. Se o build falhar, parar aqui: a produção não foi tocada.
+4. **Parar o robô:** `systemctl stop oferta-whatsapp.timer`
+5. **Migrações** (compatíveis com o código antigo; podem rodar com o app atual no ar):
+   - só na primeira vez: `CRM_DATABASE_URL="$U" docker run --rm -e CRM_DATABASE_URL -v $R/app:/work -w /work $NODE node scripts/migrate.mjs --baseline`
+   - sempre: `CRM_DATABASE_URL="$U" docker run --rm -e CRM_DATABASE_URL -v $R/app:/work -w /work $NODE node scripts/migrate.mjs`
+6. **Criar o admin** (só na primeira vez, depois da migração 0001). Reaproveita a senha atual. O nome "Minha operação" mantém o cabeçalho igual ao de hoje:
+   `CRM_DATABASE_URL="$U" docker run --rm -e CRM_DATABASE_URL -v $R/app:/work -w /work $NODE node scripts/create-user.mjs --email <e-mail do Wallie> --name "Minha operação" --from-owner-access`
+7. **Trocar:** `mv /opt/oferta-crm-vps/app /opt/oferta-crm-vps/app-anterior-$(date +%Y%m%d%H%M) && mv $R/app /opt/oferta-crm-vps/app && cd /opt/oferta-crm-vps && docker compose -f compose.vps.yml up -d --force-recreate oferta`
+8. **Conferir:** container `healthy`, login com e-mail e senha atual, abas iguais, um `/r/` antigo redirecionando.
+9. **Religar o robô:** `systemctl start oferta-whatsapp.timer` e acompanhar o próximo envio em `/agendamentos`.
 
-1. `systemctl stop oferta-whatsapp.timer`
-2. Só na primeira vez: `docker run --rm -e CRM_DATABASE_URL="$U" -v /opt/oferta-crm-vps/app:/work -w /work node:24-alpine node scripts/migrate.mjs --baseline` (marca `0000_baseline` sem executar; o esquema já existe).
-3. `docker run --rm -e CRM_DATABASE_URL="$U" -v /opt/oferta-crm-vps/app:/work -w /work node:24-alpine node scripts/migrate.mjs`
-4. `systemctl start oferta-whatsapp.timer`
-
-Cada migração roda numa transação: se falhar, nada dela fica no banco e o comando para com o nome do arquivo.
+**Voltar atrás:** parar o timer, `mv` da pasta `app-anterior-*` de volta para `app`, `up -d --force-recreate oferta`, religar o timer. O banco novo continua compatível com o código antigo; restaurar a branch da Neon só se a migração em si tiver problema.
 
 ## Ambiente de teste (kickst.wallie.site)
 
