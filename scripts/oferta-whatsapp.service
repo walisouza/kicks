@@ -1,0 +1,10 @@
+[Unit]
+Description=Processa os agendamentos do WhatsApp no Kicks
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/oferta-crm-vps
+ExecStart=/usr/bin/docker compose -f compose.vps.yml exec -T oferta node scripts/send-whatsapp-schedule.mjs
+TimeoutStartSec=150

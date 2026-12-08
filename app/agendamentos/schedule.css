@@ -1,0 +1,14 @@
+.schedule-page { width: min(100% - 2rem, 54rem); margin: 2rem auto; }
+.schedule-page > .page-heading { margin-block: 1.5rem; }
+.schedule-panel { padding: clamp(1rem, 4vw, 1.6rem); margin-block: 1rem; }
+.schedule-panel h2 { margin: 0 0 .75rem; }
+.schedule-panel p { margin: .5rem 0 1rem; }
+.schedule-actions, .schedule-form { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.schedule-actions h2 { margin: 0 auto 0 0; }
+.schedule-form label { display: grid; gap: .35rem; flex: 1 1 13rem; min-width: 0; }
+.schedule-form select, .schedule-form input { width: 100%; color: inherit; padding: .6rem; border-radius: .55rem; border: 1px solid #aebdd0; background: #fff; min-height: 2.5rem; }
+.schedule-qr { display: block; object-fit: contain; max-width: 100%; height: auto; background: #fff; margin-block: 1rem; }
+.schedule-list { padding: 0; margin: 1rem 0 0; list-style: none; }
+.schedule-list li { border-top: 1px solid #dbe4ee; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .8rem; }
+.schedule-list span { display: block; }
+.schedule-error { color: #a71d2b; }

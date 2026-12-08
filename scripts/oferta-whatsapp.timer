@@ -1,0 +1,10 @@
+[Unit]
+Description=Verifica os agendamentos do WhatsApp do Kicks a cada minuto
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=2s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

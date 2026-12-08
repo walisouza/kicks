@@ -1,0 +1,6 @@
+import BrandLogo from '../brand-logo';
+import AccessForm from '../access-form';
+import {getCrmUser} from '@/lib/auth';
+import {redirect} from 'next/navigation';
+export const dynamic='force-dynamic';
+export default async function Login({searchParams}:{searchParams:Promise<{activated?:string}>}){if(await getCrmUser())redirect('/');const params=await searchParams;return <main className="access-page"><section className="access-card"><a className="access-brand" href="/">Kicks</a><span className="eyebrow">SEU CRM DE GRUPOS</span><h1>Boas ofertas.<br/>Tudo no seu lugar.</h1><p className="access-description">Entre para organizar seus grupos, preparar mensagens e acompanhar os cliques nas suas ofertas.</p>{params.activated==='1'&&<p className="access-success">Acesso ativado. Entre com a senha que você acabou de criar.</p>}<AccessForm/><p className="access-footnote">Primeiro acesso? Use o link de ativação que recebeu ao criar o CRM.</p><div className="access-benefits"><span>Grupos organizados</span><span>Ofertas prontas</span><span>Cliques reais</span></div><div className="access-platforms" aria-label="Plataformas e canais"><BrandLogo brand="mercadolivre"/><BrandLogo brand="shopee"/><BrandLogo brand="amazon"/><BrandLogo brand="whatsapp"/><BrandLogo brand="facebook"/></div></section></main>;}

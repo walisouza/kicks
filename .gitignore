@@ -1,0 +1,13 @@
+*.before-*
+*.log
+*.tsbuildinfo
+.*.swp
+.env*
+.next
+.next.*
+.next/
+lib/.offer-message.*
+node_modules
+node_modules/
+runtime.env
+tsconfig.tsbuildinfo

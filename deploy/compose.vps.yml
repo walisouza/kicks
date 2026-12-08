@@ -1,0 +1,42 @@
+name: oferta-crm-vps
+services:
+  oferta:
+    image: node@sha256:2c87ef9bd3c6a3bd4b472b4bec2ce9d16354b0c574f736c476489d09f560a203
+    restart: unless-stopped
+    user: '1000:1000'
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    cpus: 0.60
+    mem_limit: 512m
+    memswap_limit: 512m
+    env_file: ./runtime.env
+    environment:
+      HOME: /tmp
+      NODE_OPTIONS: --max-old-space-size=320
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    working_dir: /work
+    volumes:
+      - ./app:/work:ro
+      - ./audios:/audios
+    command: ['node', 'node_modules/next/dist/bin/next', 'start', '--hostname', '0.0.0.0', '--port', '3000']
+    networks:
+      edge:
+        aliases: [oferta-crm-web]
+      whatsapp: {}
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 6s
+      start_period: 20s
+      retries: 4
+networks:
+  edge:
+    external: true
+    name: clyps_default
+  whatsapp:
+    external: true
+    name: waha-net
