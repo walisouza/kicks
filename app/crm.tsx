@@ -11,7 +11,7 @@ import {offerMessage} from '@/lib/offer-message.mjs';
 import {whatsappOfferLink} from '@/lib/affiliate-url.mjs';
 import { platforms as platformNames, offerStages, type CrmData, type Group, type Offer, type Platform, type Publication } from '../lib/crm-types';
 
-type View = 'overview' | 'estudio' | 'pulso' | 'offers' | 'groups' | 'links' | 'platforms' | 'sales' | 'connections';
+export type View = 'overview' | 'estudio' | 'pulso' | 'offers' | 'groups' | 'links' | 'platforms' | 'sales' | 'connections';
 const embedUrl: Partial<Record<View, string>> = { estudio: '/estudio', pulso: 'https://pulso.wallie.site/' };
 type Dialog = { type: 'offer'; item?: Offer } | { type: 'group'; item?: Group } | { type: 'publication'; offerId?: string } | null;
 const navigation: { id: View; label: string; icon: typeof LayoutDashboard }[] = [{ id: 'overview', label: 'Visão geral', icon: LayoutDashboard }, { id: 'estudio', label: 'Estúdio', icon: Palette }, { id: 'pulso', label: 'Pulso', icon: Sparkles }, { id: 'offers', label: 'Ofertas', icon: ShoppingBag }, { id: 'groups', label: 'Grupos', icon: Users }, { id: 'links', label: 'Links e cliques', icon: MousePointer2 }, { id: 'sales', label: 'Vendas', icon: BarChart3 }, { id: 'connections', label: 'Conexões', icon: Link2 }, { id: 'platforms', label: 'Plataformas', icon: Store }];
@@ -42,10 +42,10 @@ function Modal({ title, description, children, onClose, pending }: { title: stri
   return <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !pending) onClose(); }}><div ref={ref} className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description"><div className="modal-header"><div><span className="eyebrow">SEU ESPAÇO DE OFERTAS</span><h2 id="modal-title">{title}</h2><p id="modal-description">{description}</p></div><button className="icon-button" aria-label="Fechar janela" onClick={onClose} disabled={pending}><X size={20} /></button></div>{children}</div></div>;
 }
 
-export default function Crm({ displayName, pulsoBridge = true }: { displayName: string; pulsoBridge?: boolean }) {
-  const [view, setView] = useState<View>('overview');
-  const [opened, setOpened] = useState<View[]>([]);
-  const [data, setData] = useState<CrmData | null>(null);
+export default function Crm({ displayName, pulsoBridge = true, initialData = null, initialView = 'overview' }: { displayName: string; pulsoBridge?: boolean; initialData?: CrmData | null; initialView?: View }) {
+  const [view, setView] = useState<View>(initialView);
+  const [opened, setOpened] = useState<View[]>(embedUrl[initialView] ? [initialView] : []);
+  const [data, setData] = useState<CrmData | null>(initialData);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [dialog, setDialog] = useState<Dialog>(null);
