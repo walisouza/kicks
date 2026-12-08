@@ -1,7 +1,8 @@
 import { PGlite } from '@electric-sql/pglite';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { setDatabaseClient, type DatabaseClient } from '../../lib/db';
+import { runMigrations } from '../../scripts/migrate.mjs';
 
 export const migrationsDir = join(__dirname, '..', '..', 'migrations');
 
@@ -34,7 +35,7 @@ export function migrationFiles(dir = migrationsDir) {
 /** Postgres em memória com as migrações aplicadas, ligado a `database`. */
 export async function createTestDatabase() {
   const pg = new PGlite();
-  for (const f of migrationFiles()) await pg.exec(readFileSync(join(migrationsDir, f), 'utf8'));
+  await runMigrations(pg, migrationsDir);
   setDatabaseClient(pgliteClient(pg));
   return {
     pg,

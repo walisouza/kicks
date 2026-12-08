@@ -6,7 +6,7 @@
     "dev": "next dev --webpack --hostname 127.0.0.1",
     "build": "next build --webpack",
     "start": "next start --hostname 127.0.0.1",
-    "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
+    "db:migrate": "node scripts/migrate.mjs",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import tsx --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
