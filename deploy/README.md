@@ -30,3 +30,16 @@ Ordem na produção:
 4. `systemctl start oferta-whatsapp.timer`
 
 Cada migração roda numa transação: se falhar, nada dela fica no banco e o comando para com o nome do arquivo.
+
+## Ambiente de teste (kickst.wallie.site)
+
+- Pasta: `/opt/oferta-crm-vps/staging/` com `app/` (clone do repositório), `compose.staging.yml` (cópia de `deploy/compose.staging.yml`), `staging.env` e `build.sh`.
+- Banco: branch `staging` da Neon. O `staging.env` é gerado a partir do `runtime.env` trocando só o endpoint da Neon, com `AUTH_URL=https://kickst.wallie.site`, `AUTH_SECRET` novo, `KICKS_AUTO_OFFERS=false` e sem as variáveis do WAHA e do Pulso.
+- Sem robôs: o `oferta-whatsapp.timer` só roda a produção.
+- Atualizar: `git -C /opt/oferta-crm-vps/staging/app pull`, `./build.sh`, `docker compose -f compose.staging.yml up -d --force-recreate`.
+
+## Caddy público (atenção)
+
+O Caddy que atende os domínios é o `clyps-caddy-1`. Em 08/12/2026 ele estava rodando com um Caddyfile antigo que não existe mais no disco: o arquivo montado (`/root/clyps/Caddyfile`, do repositório do Clyps) foi sobrescrito em 04/12 e só tem o bloco do Clyps. **Se esse container reiniciar, `ofertas`, `pulso`, `bio` e `kickst` saem do ar.**
+
+A configuração completa (todos os domínios + `kickst`) está em `/var/lib/docker/volumes/clyps_caddy_data/_data/Caddyfile.full` (dentro do container: `/data/Caddyfile.full`) e foi aplicada com `docker exec clyps-caddy-1 caddy reload --config /data/Caddyfile.full --adapter caddyfile`. Para resolver de vez, o container precisa iniciar com esse arquivo (mudar o `command`/volume no compose do Clyps).
