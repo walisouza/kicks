@@ -1,5 +1,5 @@
+import { isMain } from '../lib/is-main.mjs';
 import { neon } from '@neondatabase/serverless';
-import { fileURLToPath } from 'node:url';
 import { ownersWithFlagSql } from '../lib/account-flags.mjs';
 import { offerMessage } from '../lib/offer-message.mjs';
 import { resolveOfferImage } from '../lib/offer-image.mjs';
@@ -167,7 +167,7 @@ async function run() {
   await processAllOwners(sql, { config, request: wahaRequest(config), site });
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMain(import.meta)) {
   run().catch(() => {
     console.error('Não foi possível processar a fila do WhatsApp.');
     process.exitCode = 1;

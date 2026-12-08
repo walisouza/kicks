@@ -2,6 +2,7 @@
 // Uso: node scripts/migrate.mjs            (aplica as pendentes)
 //      node scripts/migrate.mjs --baseline (marca 0000_baseline como aplicada, sem executar)
 // A conexão vem de CRM_DATABASE_URL.
+import { isMain } from '../lib/is-main.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,6 +55,6 @@ async function main() {
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMain(import.meta)) {
   main().catch(error => { console.error(error instanceof Error ? error.message : error); process.exit(1); });
 }

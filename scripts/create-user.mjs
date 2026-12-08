@@ -4,8 +4,8 @@
 // A senha é pedida no terminal (nunca por argumento). --from-owner-access reaproveita a senha atual
 // de owner_access e cria o admin da conta (padrão: CRM_WORKSPACE_ID ou "owner").
 // A conexão vem de CRM_DATABASE_URL.
+import { isMain } from '../lib/is-main.mjs';
 import { randomUUID } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 import { hashPassword } from '../lib/password-hash.mjs';
 
 /**
@@ -74,6 +74,6 @@ async function main() {
   } finally { await client.end(); }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMain(import.meta)) {
   main().catch(error => { console.error(error instanceof Error ? error.message : error); process.exit(1); });
 }
