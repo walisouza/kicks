@@ -52,14 +52,7 @@ test('só conta com auto_whatsapp é processada pelo robô', async () => {
   assert.ok(!visited.includes(B));
 });
 
-test('envio respeita a conta: agendamento vencido de B não é tocado', async () => {
-  const b = await seedOwner(B, 8);
-  const pub = randomUUID();
-  await database.prepare("INSERT INTO publications (id, owner_id, offer_id, group_id, code, status, created_at) VALUES (?, ?, ?, ?, ?, 'generated', ?)").bind(pub, B, b.offer, b.group, randomUUID(), new Date().toISOString()).run();
-  await database.prepare("INSERT INTO whatsapp_schedule (publication_id, owner_id, chat_id, scheduled_at, status) VALUES (?, ?, ?, now() - interval '1 minute', 'pending')").bind(pub, B, CHAT).run();
-  await processAllOwners(sql, { processOwner: async () => {} });
-  assert.deepEqual(await scheduled(B), [{ status: 'pending' }]);
-});
+// O caminho de envio de verdade está em tests/send-path.test.ts.
 
 test('fila: oferta nota 8 entra, nota 6 não', async () => {
   await seedOwner(A, 6);
