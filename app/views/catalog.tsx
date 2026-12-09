@@ -9,7 +9,8 @@ import { platforms as platformNames, type Offer, type Platform } from '../../lib
 type Sort = 'recent' | 'price' | 'discount';
 const PAGE = 40;
 
-export const offerCategory = (offer: Offer) => (offer.category || offer.persona?.tema || '').trim() || 'Outros';
+const capitalize = (text: string) => text ? text.charAt(0).toLocaleUpperCase('pt-BR') + text.slice(1) : text;
+export const offerCategory = (offer: Offer) => { const name = capitalize((offer.category || offer.persona?.tema || '').trim()); return !name || name.toLowerCase() === 'outros' ? 'Outros' : name; };
 export const commissionValue = (offer: Offer) => typeof offer.commissionRate === 'number' && typeof offer.price === 'number' ? offer.price * offer.commissionRate / 100 : null;
 const discount = (offer: Offer) => typeof offer.price === 'number' && typeof offer.originalPrice === 'number' && offer.originalPrice > offer.price ? 1 - offer.price / offer.originalPrice : 0;
 
@@ -33,7 +34,7 @@ export default function CatalogView({ offers, platforms, onOpen }: { offers: Off
       if (!entry.image && offer.imageUrl) entry.image = offer.imageUrl;
       map.set(name, entry);
     }
-    return [...map.values()].sort((a, b) => b.count - a.count);
+    return [...map.values()].sort((a, b) => (a.name === 'Outros' ? 1 : 0) - (b.name === 'Outros' ? 1 : 0) || b.count - a.count);
   }, [available]);
   const visible = useMemo(() => {
     const term = search.trim().toLowerCase();
