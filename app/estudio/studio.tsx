@@ -5,10 +5,9 @@ import { ArrowLeft, Download, Film, Image as ImageIcon, LoaderCircle, Music, Pau
 import type { CrmData, Offer } from '@/lib/crm-types';
 import {
   autoCaption, autoCopy, autoDirect, decodeAudio, ensureFonts, FORMATS, largeImageUrl, loadImage,
-  money, recordCaptionVideo, recordReel, recordStoryMotion, renderArt, renderCaption, softenPhoto, toJpeg,
+  money, recordCaptionVideo, recordReel, renderArt, renderCaption, softenPhoto, toJpeg,
 } from '@/lib/art-studio.mjs';
 import './studio.css';
-import { ensureStoryMotionFonts, storyMotionOpts } from '@/lib/story-motion.mjs';
 
 type StudioOffer = Offer & { imageUrl?: string };
 type Copy = { title: string; band: string; cta: string };
@@ -35,13 +34,10 @@ function save(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-// opções do Stories animado: foto da oferta + até 2 fotos de outras ofertas para a abertura
-async function motionOpts(offer: StudioOffer, others: StudioOffer[] = []) {
-  await ensureStoryMotionFonts();
-  const image = await offerPhoto(offer);
-  const pool = others.filter((o) => o.imageUrl && o.id !== offer.id).slice(0, 4);
-  const extras = (await Promise.all(pool.map((o) => offerPhoto(o).catch(() => null)))).filter(Boolean).slice(0, 2);
-  return storyMotionOpts(offer, image, extras, money, cleanTitle(offer.title));
+// opções do template verde (o mesmo vídeo de 7 s do Reels) para uma oferta
+async function greenOpts(offer: StudioOffer) {
+  const image = softenPhoto(await offerPhoto(offer));
+  return { image, copy: autoCopy(offer), price: offer.price, originalPrice: offer.originalPrice };
 }
 async function offerPhoto(offer: StudioOffer) {
   if (!offer.imageUrl) throw new Error('Essa oferta não tem foto cadastrada.');
@@ -195,7 +191,7 @@ export default function Studio() {
       if (k === 'reels' || (k === 'story' && storyAnimated)) {
         const audio = await chosenAudio();
         setBusy('record');
-        try { return k === 'story' && selected ? await recordStoryMotion(c, await motionOpts(selected), audio) : await recordReel(c, offerOpts, audio); } finally { setBusy(''); }
+        try { return await recordReel(c, offerOpts, audio); } finally { setBusy(''); }
       }
       renderArt(c, { ...offerOpts, format: k === 'feed' ? 'feed' : 'story' });
       return toJpeg(c);
@@ -264,18 +260,16 @@ export default function Studio() {
       const jobs = (sch.jobs || []).filter(j => j.status === 'pending' && Date.parse(j.scheduled_at) > Date.now() + 5 * 60000 && Date.parse(j.scheduled_at) <= end.getTime() && !done.includes(j.id))
         .sort((a, b) => Date.parse(a.scheduled_at) - Date.parse(b.scheduled_at));
       if (!jobs.length) { setNotice('Nenhum envio do WhatsApp pendente sem Stories para o resto de hoje.'); return; }
-      const dayOffers = jobs.map((j) => { const p = pubs.get(j.id); return p ? byId.get(p.offerId) : undefined; }).filter((o): o is StudioOffer => !!o);
       let ok = 0; const semFoto: string[] = []; const falhas: string[] = [];
       for (let i = 0; i < jobs.length; i++) {
         const j = jobs[i];
         const pub = pubs.get(j.id); const offer = pub ? byId.get(pub.offerId) : undefined;
         if (!offer) { falhas.push(j.title); continue; }
         if (!offer.imageUrl) { semFoto.push(cleanTitle(offer.title)); continue; }
-        setNotice(`Gravando o Stories ${i + 1} de ${jobs.length} (deixe esta aba aberta e visível): ${cleanTitle(offer.title)}…`);
+        setNotice(`Gravando o Stories ${i + 1} de ${jobs.length} (deixe esta aba aberta): ${cleanTitle(offer.title)}…`);
         try {
           const c = document.createElement('canvas');
-          const others = [...dayOffers.slice(i + 1), ...dayOffers.slice(0, i)];
-          const blob = await recordStoryMotion(c, await motionOpts(offer, others));
+          const blob = await recordReel(c, await greenOpts(offer));
           if (blob.type !== 'video/mp4') throw new Error('Este navegador não grava MP4. Use o Chrome.');
           const fd = new FormData();
           fd.set('kind', 'story'); fd.set('caption', ''); fd.set('direct', autoDirect([offer], groupUrl));
