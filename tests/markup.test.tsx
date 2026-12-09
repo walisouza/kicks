@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import Crm, { type View } from '../app/crm';
 import { crmFixture, FIXED_NOW } from './fixtures/crm-data';
 
-const views: View[] = ['overview', 'estudio', 'pulso', 'offers', 'generator', 'groups', 'links', 'platforms', 'sales', 'connections'];
+const views: View[] = ['catalog', 'overview', 'estudio', 'pulso', 'offers', 'generator', 'groups', 'links', 'platforms', 'sales', 'connections'];
 const golden = (v: View) => join(__dirname, '__golden__', `${v}.html`);
 
 for (const v of views) {
