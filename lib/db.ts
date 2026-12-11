@@ -1,5 +1,9 @@
 import {neon} from '@neondatabase/serverless';
-function client(){if(!process.env.CRM_DATABASE_URL)throw new Error('Banco de dados não configurado.');return neon(process.env.CRM_DATABASE_URL);}
+export type DatabaseClient={query(sql:string,params:unknown[]):PromiseLike<unknown[]>;transaction(queries:PromiseLike<unknown[]>[]):Promise<unknown[]>};
+let override:DatabaseClient|null=null;
+/** Troca o banco usado por `database` (testes). `null` volta para a Neon. */
+export function setDatabaseClient(next:DatabaseClient|null){override=next;}
+function client():DatabaseClient{if(override)return override;if(!process.env.CRM_DATABASE_URL)throw new Error('Banco de dados não configurado.');return neon(process.env.CRM_DATABASE_URL) as unknown as DatabaseClient;}
 export class Statement {
   constructor(readonly sql:string,readonly params:unknown[]=[]){ }
   bind(...params:unknown[]){return new Statement(this.sql,params);}

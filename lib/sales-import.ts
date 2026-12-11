@@ -2,7 +2,7 @@ import type {Platform} from './crm-types';
 export type SaleStatus='pending'|'confirmed'|'paid'|'cancelled';
 export type SaleInput={platform:Platform;reference:string;date:string;amount:number|null;commission:number;status:SaleStatus};
 export type Sale=SaleInput & {id:string;source:'manual'|'csv'|'api';updatedAt:string};
-export type Connection={platform:Platform;account:string;identifier:string;portalUrl:string};
+export type Connection={platform:Platform;account?:string;identifier?:string;portalUrl?:string;mattWord?:string;mattTool?:string;tag?:string;appId?:string;secretHint?:string;status:'none'|'saved'|'tested';testedAt?:string|null};
 export type FinanceData={sales:Sale[];connections:Connection[];imports:{id:string;source:string;count:number;createdAt:string}[];api:{enabled:boolean;createdAt:string|null;lastUsedAt:string|null}};
 export const saleStatuses:Record<SaleStatus,string>={pending:'Pendente',confirmed:'Confirmada',paid:'Paga',cancelled:'Cancelada'};
 export function moneyCents(value:string):number{

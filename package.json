@@ -6,8 +6,9 @@
     "dev": "next dev --webpack --hostname 127.0.0.1",
     "build": "next build --webpack",
     "start": "next start --hostname 127.0.0.1",
-    "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.mjs"
+    "db:migrate": "node scripts/migrate.mjs",
+    "test": "TSX_TSCONFIG_PATH=tsconfig.test.json node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import tsx --test \"tests/**/*.test.ts\" \"tests/**/*.test.tsx\"",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
@@ -20,9 +21,11 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@types/node": "22.19.19",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
+    "tsx": "4.23.15",
     "typescript": "5.9.3"
   }
 }

@@ -49,7 +49,7 @@ function captionText(title: string, sub: string) {
   return [title, '', sub ? sub + '.' : '', '', 'Comenta QUERO que eu te mando os links no direct.', '', '#achadinhos #achadinhosdowallie #casa'].join('\n').replace(/\n{3,}/g, '\n\n');
 }
 
-export default function Studio() {
+export default function Studio({ pulsoBridge = true }: { pulsoBridge?: boolean }) {
   const [template, setTemplate] = useState<Template>('offer');
   const [offers, setOffers] = useState<StudioOffer[] | null>(null);
   const [groupUrl, setGroupUrl] = useState('');
@@ -314,7 +314,7 @@ export default function Studio() {
       {!embedded && <a className="studio-back" href="/"><ArrowLeft size={18} />Voltar ao Kicks</a>}
       <div><h1>Estúdio de artes</h1><p>Monte a arte da oferta ou um post com fotos e vídeo, sempre com o @achadinhosdowallie.</p></div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginLeft: 'auto' }}>
-        <button className="button primary" type="button" disabled={working} onClick={() => void storiesDoDia()} title="Um Stories para cada envio pendente de hoje no WhatsApp, já agendado no Pulso no mesmo horário"><Send size={16} />Stories do dia → Pulso</button>
+        {pulsoBridge && <button className="button primary" type="button" disabled={working} onClick={() => void storiesDoDia()} title="Um Stories para cada envio pendente de hoje no WhatsApp, já agendado no Pulso no mesmo horário"><Send size={16} />Stories do dia → Pulso</button>}
         {template === 'offer' && selected && !selected.imageUrl && <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           <input className="input" style={{ minWidth: 260 }} placeholder="Cole o link da foto do produto" value={photoUrl} onChange={e => setPhotoUrl(e.target.value)} />
           <button className="button" type="button" disabled={working || !photoUrl.trim()} onClick={() => void savePhoto()}>Salvar foto</button>
