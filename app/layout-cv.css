@@ -96,6 +96,27 @@
 .kx-narrow{max-width:760px;margin:0 auto}
 .kx-status{display:inline-flex;align-items:center;gap:5px;font-size:9px;font-weight:700;color:#4d7493}
 
+/* Tutorial de primeiro acesso */
+.kx-tutorial-modal{width:min(620px,95vw);max-width:none;padding:0;overflow:hidden}
+.kx-tutorial-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px 0}
+.kx-tutorial-progress{display:flex;align-items:center;gap:8px;flex:1}
+.kx-tutorial-dot{height:6px;flex:1;max-width:56px;border:0;border-radius:99px;background:#d7e3ec;cursor:pointer;padding:0;transition:background .15s}
+.kx-tutorial-dot.done{background:#7cb9e8}
+.kx-tutorial-dot.active{background:#24292b}
+.kx-tutorial-body{padding:18px 26px 24px;display:grid;gap:16px}
+.kx-tutorial-hero{display:flex;align-items:flex-start;gap:14px}
+.kx-tutorial-icon{width:48px;height:48px;border-radius:16px;background:#deeffb;border:1px solid #9bd2ff;color:#192631;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.kx-tutorial-hero h2{font-size:24px;line-height:1.2;letter-spacing:-.5px;color:#24292b;margin-top:4px}
+.kx-tutorial-summary{font-size:13px;line-height:1.65;color:#4d5c69}
+.kx-tutorial-where{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:14px;background:#eaf3fb;border:1px solid #c9dff2;color:#1e3a52;font-size:11px;font-weight:650}
+.kx-tutorial-where svg{flex-shrink:0;color:#3d7ab0}
+.kx-tutorial-tips{list-style:none;display:grid;gap:10px;padding:16px 18px;margin:0;border-radius:18px;background:#f5f9fd;border:1px solid #d7e3ec}
+.kx-tutorial-tips li{display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.55;color:#24292b}
+.kx-tutorial-bullet{width:20px;height:20px;border-radius:50%;background:#9bd2ff;color:#192631;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.kx-tutorial-shortcut{display:flex;justify-content:flex-start}
+.kx-tutorial-footer{justify-content:space-between;align-items:center;gap:12px}
+.kx-tutorial-nav{display:flex;align-items:center;gap:8px}
+
 @media(max-width:900px){
   .kx-layout,.kx-layout.is-collapsed{grid-template-columns:minmax(0,1fr)}
   .kx-sidebar{position:static;display:flex;overflow-x:auto;border-radius:22px}
@@ -104,4 +125,7 @@
   .kx-product{grid-template-columns:minmax(0,1fr);max-height:none;overflow:visible}
   .kx-product-media{border-right:0;border-bottom:1px solid #d5e2ed}
   .kx-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  .kx-tutorial-body{padding:16px 18px 20px}
+  .kx-tutorial-hero h2{font-size:20px}
+  .kx-tutorial-footer{flex-wrap:wrap}
 }
